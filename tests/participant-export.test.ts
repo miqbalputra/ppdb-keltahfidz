@@ -48,9 +48,15 @@ test("individual Excel exports readable participant fields as literal string cel
   await workbook.xlsx.load(Buffer.from(bytes) as unknown as Parameters<typeof workbook.xlsx.load>[0]);
   const worksheet = workbook.getWorksheet("Data Peserta");
   expect(worksheet).toBeDefined();
-  expect(worksheet!.getCell("A4").value).toBe("Nama calon santri");
-  expect(worksheet!.getCell("B4").value).toBe(formulaLikeName);
-  expect(worksheet!.getCell("B4").type).toBe(ExcelJS.ValueType.String);
+  const labels = worksheet!.getColumn(1).values;
+  const nameRow = labels.indexOf("Nama calon santri");
+  const pathRow = labels.indexOf("Jalur pendaftaran");
+  expect(nameRow).toBeGreaterThan(0);
+  expect(pathRow).toBeGreaterThan(0);
+  const nameCell = worksheet!.getRow(nameRow).getCell(2);
+  expect(nameCell.value).toBe(formulaLikeName);
+  expect(nameCell.type).toBe(ExcelJS.ValueType.String);
+  expect(worksheet!.getRow(pathRow).getCell(2).value).toBe("Jalur umum");
   const cells: string[] = [];
   worksheet!.eachRow((row) => row.eachCell((cell) => cells.push(String(cell.value ?? ""))));
   for (const value of [
@@ -64,15 +70,39 @@ test("individual Excel exports readable participant fields as literal string cel
 });
 
 test("bulk Excel has one participant per row and keeps formula-like names as text", async () => {
-  const second = { ...record, id: "fedcba9876543210fedcba9876543210", nama_anak: "Ahmad" };
+  const second = {
+    ...record,
+    id: "fedcba9876543210fedcba9876543210",
+    nama_anak: "Ahmad",
+    jalur_pendaftaran: "askar",
+    askar_anggota: "bapak",
+    askar_divisi_bapak: "Pengkaderan Da'i",
+  };
   const bytes = await generateParticipantsXlsx([record, second]);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(Buffer.from(bytes) as unknown as Parameters<typeof workbook.xlsx.load>[0]);
   const worksheet = workbook.getWorksheet("Data Pendaftar");
   expect(worksheet).toBeDefined();
   expect(worksheet!.rowCount).toBe(3);
-  expect(worksheet!.getCell("B2").value).toBe(formulaLikeName);
-  expect(worksheet!.getCell("B2").type).toBe(ExcelJS.ValueType.String);
-  expect(worksheet!.getCell("B3").value).toBe("Ahmad");
-  expect(worksheet!.getCell("Q2").value).toBe("Dikonfirmasi");
+  const columns = new Map<ExcelJS.CellValue, number>();
+  worksheet!.getRow(1).eachCell((cell, column) => columns.set(cell.value, column));
+  const nameColumn = columns.get("Nama calon santri");
+  const proofColumn = columns.get("Konfirmasi bukti transfer");
+  expect(nameColumn).toBeDefined();
+  expect(proofColumn).toBeDefined();
+  const firstRow = worksheet!.getRow(2);
+  const secondRow = worksheet!.getRow(3);
+  expect(firstRow.getCell(nameColumn!).value).toBe(formulaLikeName);
+  expect(firstRow.getCell(nameColumn!).type).toBe(ExcelJS.ValueType.String);
+  expect(firstRow.getCell(proofColumn!).value).toBe("Dikonfirmasi");
+  expect(secondRow.getCell(nameColumn!).value).toBe("Ahmad");
+  for (const [label, value] of [
+    ["Jalur pendaftaran", "Jalur Asatidz dan Karyawan (Askar) Tunas Ilmu"],
+    ["Anggota Asatidz/Karyawan Tunas Ilmu", "Bapak"],
+    ["Divisi karyawan Bapak", second.askar_divisi_bapak],
+  ] as const) {
+    const column = columns.get(label);
+    expect(column).toBeDefined();
+    expect(secondRow.getCell(column!).value).toBe(value);
+  }
 });
