@@ -121,6 +121,24 @@ describe("Elysia application", () => {
     }
   });
 
+  test("rejects other email domains on both public registration paths", async () => {
+    const { app } = await import("../src/index");
+    for (const path of ["", "/askar"]) {
+      for (const email of ["aminah@outlook.com", "aminah@gmail.com.example"]) {
+        const body = registrationForm();
+        body.set("email", email);
+        if (path === "/askar") body.set("askar_anggota", "ibu");
+        const response = await app.handle(new Request(`http://localhost/api/waitinglist${path}`, {
+          method: "POST",
+          headers: { host: "localhost", origin: "http://localhost", "x-real-ip": "192.0.2.20" },
+          body,
+        }));
+        expect(response.status).toBe(400);
+        expect(await response.json()).toMatchObject({ error: expect.stringContaining("Gmail") });
+      }
+    }
+  });
+
   function registrationForm() {
     const form = new FormData();
     const fields = {
@@ -138,7 +156,7 @@ describe("Elysia application", () => {
       desa_id: "32.73.01.1001",
       desa_nama: "Sukarasa",
       no_hp_wa: "081234567890",
-      email: "aminah@example.com",
+      email: "aminah@gmail.com",
       konfirmasi_data: "true",
       konfirmasi_bukti_transfer: "true",
       konfirmasi_ketentuan_biaya: "true",

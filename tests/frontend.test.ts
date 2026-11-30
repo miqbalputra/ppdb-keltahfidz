@@ -84,7 +84,7 @@ describe("frontend accessibility contracts", () => {
     expect(html).toContain('aria-live="off"');
     for (const unit of ["days", "hours", "minutes", "seconds"]) expect(html).toContain(`id="countdown-${unit}"`);
     expect(html).toContain('id="countdown-schedule" aria-live="polite"');
-    expect(html).toContain('src="/app.js?v=2027-askar-direct-v1"');
+    expect(html).toContain('src="/app.js?v=2027-gmail-v1"');
     expect(html).toContain('Mohon Maaf Kuota Sudah Terpenuhi');
     expect(html).toContain('Bapak/Ibu bisa mendaftarkan Ananda di Tahun Ajaran depan <em>InyaaAllah</em>.');
     expect(html).toContain('Terima kasih<br><em>Baarakallahu fiikum</em>');

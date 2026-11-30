@@ -220,7 +220,7 @@ test.skipIf(!testDatabaseUrl)("MariaDB-backed public, admin, security, and notif
       desa_id: "32.73.01.1001",
       desa_nama: "Sukarasa",
       no_hp_wa: "0812-3456-7890",
-      email: `integration-${nonce}@example.com`,
+      email: `integration-${nonce}@gmail.com`,
       konfirmasi_data: true,
       konfirmasi_bukti_transfer: true,
       konfirmasi_ketentuan_biaya: true,

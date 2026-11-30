@@ -322,6 +322,10 @@ async function submitPublicWaitinglist(
     set.status = 400;
     return { error: error instanceof Error ? error.message : "Data pendaftaran tidak valid." };
   }
+  if (!values.email.endsWith("@gmail.com")) {
+    set.status = 400;
+    return { error: "Masukkan alamat Gmail yang valid, misalnya nama@gmail.com." };
+  }
 
   const { id } = await createParticipant(values, body.bukti_transfer, null);
   const [emailStatus, paymentVerificationStatus] = await Promise.all([

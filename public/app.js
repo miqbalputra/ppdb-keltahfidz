@@ -44,7 +44,7 @@
     kecamatan: "Kecamatan",
     desa: "Desa / Kelurahan",
     no_hp_wa: "Nomor WhatsApp",
-    email: "Email orang tua",
+    email: "Gmail orang tua",
     askar_anggota: "Anggota Asatidz/Karyawan Tunas Ilmu",
     konfirmasi_bukti_transfer: "Konfirmasi bukti transfer",
     bukti_transfer: "Bukti transfer",
@@ -243,8 +243,8 @@
         message = control.validationMessage;
       } else if (control.validity.valueMissing) {
         message = "Bagian ini wajib diisi.";
-      } else if (control.type === "email" || control.validity.typeMismatch) {
-        message = "Periksa kembali format yang dimasukkan.";
+      } else if (name === "email" && invalid) {
+        message = "Masukkan alamat Gmail yang valid, misalnya nama@gmail.com.";
       }
       errorElement.textContent = invalid ? message : "";
       errorElement.hidden = !invalid;
