@@ -14,6 +14,10 @@
   const eligibilityMessage = document.querySelector("#eligibility-message");
   const phoneInput = form.elements.no_hp_wa;
   const phonePreview = document.querySelector("#phone-preview");
+  const gmailInput = form.elements.email;
+  const gmailDomain = document.querySelector("#gmail-domain");
+  const gmailError = document.querySelector("#error-email");
+  const gmailErrorMessage = "Masukkan nama pengguna Gmail atau alamat lengkap @gmail.com, misalnya nama@gmail.com.";
   const paymentProofInput = form.elements.bukti_transfer;
   const paymentProofFilename = document.querySelector("#bukti-transfer-filename");
   const regionSelects = [...form.querySelectorAll("select[data-region]")];
@@ -213,8 +217,25 @@
   }
 
   function updateSubmitState() {
-    submitButton.disabled = submitting;
-    if (validationAttempted) renderFieldErrors();
+    const gmail = gmailInput.value.trim();
+    if (gmailInput.value !== gmail) gmailInput.value = gmail;
+    gmailDomain.hidden = gmail.includes("@");
+    const invalidGmail = gmail !== "" && !gmailInput.validity.valid;
+    submitButton.disabled = submitting || invalidGmail;
+    if (validationAttempted) {
+      renderFieldErrors();
+    } else {
+      renderFieldError(gmailError, [gmailInput], invalidGmail ? gmailErrorMessage : "");
+    }
+  }
+
+  function renderFieldError(errorElement, controls, message) {
+    if (errorElement.textContent !== message) errorElement.textContent = message;
+    errorElement.hidden = !message;
+    for (const control of controls) {
+      if (message) control.setAttribute("aria-invalid", "true");
+      else control.removeAttribute("aria-invalid");
+    }
   }
 
   function renderFieldErrors() {
@@ -244,14 +265,9 @@
       } else if (control.validity.valueMissing) {
         message = "Bagian ini wajib diisi.";
       } else if (name === "email" && invalid) {
-        message = "Masukkan alamat Gmail yang valid, misalnya nama@gmail.com.";
+        message = gmailErrorMessage;
       }
-      errorElement.textContent = invalid ? message : "";
-      errorElement.hidden = !invalid;
-      for (const item of controls) {
-        if (invalid) item.setAttribute("aria-invalid", "true");
-        else item.removeAttribute("aria-invalid");
-      }
+      renderFieldError(errorElement, controls, invalid ? message : "");
       if (name === "bukti_transfer") control.closest(".field")?.classList.toggle("field-invalid", invalid);
       if (invalid) issues.push({ name, control, message });
     }
@@ -752,6 +768,7 @@
       document.querySelector("#turnstile-container").focus();
       return;
     }
+    const gmail = gmailInput.value;
     const payload = {
       nama_ortu: form.elements.nama_ortu.value.trim(),
       status_ortu: form.querySelector('input[name="status_ortu"]:checked')?.value,
@@ -760,7 +777,7 @@
       tanggal_lahir_anak: birthdateInput.value,
       sekolah_asal: form.elements.sekolah_asal.value.trim(),
       no_hp_wa: phoneInput.value,
-      email: form.elements.email.value.trim(),
+      email: gmail.includes("@") ? gmail : `${gmail}@gmail.com`,
       website: form.elements.website.value,
       konfirmasi_data: form.elements.konfirmasi_data.checked,
       konfirmasi_bukti_transfer: form.elements.konfirmasi_bukti_transfer.checked,

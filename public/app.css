@@ -608,6 +608,15 @@ td { color: #35443a; font-size: 13px; }
   box-shadow: 0 0 0 2px rgba(79, 107, 87, .12);
 }
 .field input::placeholder, .field-hint { color: #777670; }
+.gmail-control { display: flex; }
+.gmail-control input { min-width: 0; }
+.gmail-control:has(.gmail-domain:not([hidden])) input { border-radius: 6px 0 0 6px; }
+.gmail-domain {
+  display: flex; align-items: center; flex: 0 0 auto; padding-inline: 12px;
+  color: var(--text-secondary); background: var(--surface-muted);
+  border: 1px solid #d6d6d1; border-left: 0; border-radius: 0 6px 6px 0;
+}
+.gmail-control input[aria-invalid="true"], .gmail-control input[aria-invalid="true"] + .gmail-domain { border-color: #a33d32; }
 .field select:disabled { color: #777670; background: var(--surface-muted); }
 .radio-option span { color: var(--text-secondary); border-color: #d6d6d1; border-radius: 6px; }
 .radio-option input:checked + span {

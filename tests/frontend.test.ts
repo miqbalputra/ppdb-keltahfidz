@@ -84,7 +84,7 @@ describe("frontend accessibility contracts", () => {
     expect(html).toContain('aria-live="off"');
     for (const unit of ["days", "hours", "minutes", "seconds"]) expect(html).toContain(`id="countdown-${unit}"`);
     expect(html).toContain('id="countdown-schedule" aria-live="polite"');
-    expect(html).toContain('src="/app.js?v=2027-gmail-v1"');
+    expect(html).toContain('src="/app.js?v=2027-gmail-v2"');
     expect(html).toContain('Mohon Maaf Kuota Sudah Terpenuhi');
     expect(html).toContain('Bapak/Ibu bisa mendaftarkan Ananda di Tahun Ajaran depan <em>InyaaAllah</em>.');
     expect(html).toContain('Terima kasih<br><em>Baarakallahu fiikum</em>');
@@ -144,6 +144,18 @@ describe("frontend accessibility contracts", () => {
     expect(html).toContain("Data boleh digunakan untuk keperluan informasi dan pendataan SPSB 2027.");
     expect(html).not.toContain("pendaftaran minat, bukan pendaftaran resmi");
     expect(html).toContain('id="turnstile-status"');
+  });
+
+  test("public Gmail input accepts a username or a complete Gmail address", async () => {
+    const html = await pageSource("index.html");
+    const input = html.match(/<input id="email-orang-tua"[^>]+>/)?.[0] ?? "";
+    expect(input).toContain(" required>");
+    expect(html).toContain('id="gmail-domain" aria-hidden="true">@gmail.com</span>');
+    const pattern = input.match(/\spattern="([^"]+)"/)?.[1];
+    expect(pattern).toBeDefined();
+    const gmail = new RegExp(`^(?:${pattern!.replaceAll("&amp;", "&")})$`, "v");
+    for (const value of ["aminah", "aminah+pendaftaran@GMAIL.COM"]) expect(gmail.test(value)).toBe(true);
+    for (const value of ["", "aminah@", "aminah@example.com", "aminah@gmail.com.example"]) expect(gmail.test(value)).toBe(false);
   });
 
   test("success confirmation states that registration was received, not selected", async () => {

@@ -139,6 +139,31 @@ function browserHarness(openingDateTime: string, start: string, initialViews = 0
   };
 }
 
+test("rejects a non-Gmail address as it is entered and re-enables submission after correction", async () => {
+  const browser = browserHarness("2027-01-01T00:01", "2026-12-31T17:00:00Z");
+  await browser.settle();
+  const form = browser.node("#waitinglist-form");
+  const input = browser.node("#input-email");
+  const submit = browser.node("#submit-button");
+  const error = browser.node("#error-email");
+  const suffix = browser.node("#gmail-domain");
+
+  input.value = "aminah@example.com";
+  input.validity = { valid: false };
+  form.listeners.input();
+  expect(error.textContent).toContain("@gmail.com");
+  expect(error.hidden).toBe(false);
+  expect(submit.disabled).toBe(true);
+  expect(suffix.hidden).toBe(true);
+
+  input.value = "aminah";
+  input.validity.valid = true;
+  form.listeners.input();
+  expect(error.hidden).toBe(true);
+  expect(submit.disabled).toBe(false);
+  expect(suffix.hidden).toBe(false);
+});
+
 describe("browser opening countdown", () => {
   test.each([
     ["2027-01-01T00:01", "2026-12-31T17:00:00Z"],
